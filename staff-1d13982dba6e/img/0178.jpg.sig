@@ -1,0 +1,1 @@
+/Users/hisahito/Library/Mobile Documents/com~apple~CloudDocs/eBay完成写真/No178_Elmo612SXL_20261119/01_DSC_0624.jpg|1795049003.659665

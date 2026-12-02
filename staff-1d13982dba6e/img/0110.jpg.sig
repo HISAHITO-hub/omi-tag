@@ -1,0 +1,1 @@
+/Users/hisahito/Library/Mobile Documents/com~apple~CloudDocs/eBay完成写真/No110_Takumar55F1.8_20261120/01_DSC_0002.jpg|1795164522.00125

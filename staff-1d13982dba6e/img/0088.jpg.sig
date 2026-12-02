@@ -1,0 +1,1 @@
+/Users/hisahito/Library/Mobile Documents/com~apple~CloudDocs/eBay完成写真/No088_SMCTakumar105F2.8_20261021/01_DSC_0810.jpg|1793842310.7831721

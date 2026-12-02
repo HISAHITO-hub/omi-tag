@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>OMI 在庫（社内用）</title>
+<style>
+:root{--bg:#f5f5f3;--card:#fff;--ink:#222;--sub:#666;--line:#ddd;--chip:#ececea;--on:#1d4ed8;--onink:#fff}
+@media (prefers-color-scheme: dark){:root{--bg:#161616;--card:#222;--ink:#eee;--sub:#aaa;--line:#333;--chip:#2c2c2c;--on:#3b82f6}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Hiragino Sans",sans-serif;font-size:15px}
+header{position:sticky;top:0;background:var(--bg);padding:12px 16px 8px;border-bottom:1px solid var(--line);z-index:2}
+h1{font-size:18px;margin:0 0 8px}
+.note{font-size:12px;color:var(--sub);margin-bottom:8px}
+input{width:100%;padding:10px 12px;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px}
+.chip{flex:none;border:0;border-radius:999px;padding:6px 12px;background:var(--chip);color:var(--ink);font-size:13px}
+.chip[aria-pressed=true]{background:var(--on);color:var(--onink)}
+main{padding:12px 16px 40px;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.top{display:flex;gap:10px;padding:10px;cursor:pointer}
+.ph{width:96px;height:96px;flex:none;border-radius:8px;object-fit:cover;background:var(--chip);display:flex;align-items:center;justify-content:center;color:var(--sub);font-size:12px}
+.meta{font-size:12px;color:var(--sub)}
+.meta b{color:var(--ink)}
+.name{font-weight:600;font-size:14px;margin:3px 0;line-height:1.35}
+.more{display:none;padding:0 12px 12px;font-size:13px;line-height:1.55}
+.card.open .more{display:block}
+.more img{width:100%;border-radius:8px;margin-bottom:8px}
+.k{color:var(--sub);font-size:12px;margin-top:6px}
+.v{white-space:pre-line}
+.count{font-size:12px;color:var(--sub);padding:0 16px}
+</style>
+</head>
+<body>
+<header>
+<h1>OMI 在庫（社内用・見るだけ）</h1>
+<div class="note">値段・粗利・仕入れ値・仕入れ先は載せていません。押すと詳しく出ます。</div>
+<input id="q" type="search" placeholder="番号・品名・棚番・製造番号で探す">
+<div class="chips" id="chips"></div>
+</header>
+<div class="count" id="count"></div>
+<main id="list"></main>
+<script>
+const STAGES=["すべて","未着","検品待ち","検品済","写真済","出品中","売れた"];
+let items=[],stage="すべて";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+STAGES.forEach(s=>{const b=document.createElement("button");b.className="chip";b.textContent=s;b.onclick=()=>{stage=s;draw()};$("chips").appendChild(b)});
+function row(k,v){return v?`<div class="k">${k}</div><div class="v">${esc(v)}</div>`:""}
+function draw(){
+  [...$("chips").children].forEach(c=>c.setAttribute("aria-pressed",c.textContent===stage));
+  const q=$("q").value.trim().toLowerCase();
+  const L=items.filter(i=>(stage==="すべて"||i.stage===stage)&&(!q||[i.no,i.name,i.en,i.shelf,i.serial].join(" ").toLowerCase().includes(q)));
+  $("count").textContent=`${L.length}点`;
+  $("list").innerHTML=L.map(i=>`<div class="card"><div class="top">${i.photo?`<img class="ph" loading="lazy" src="${i.photo}" alt="">`:`<div class="ph">写真なし</div>`}
+<div><div class="meta">No.${i.no}　<b>${esc(i.grade)}</b>　${esc(i.stage)}${i.shelf?"　棚 "+esc(i.shelf):""}</div><div class="name">${esc(i.name)}</div></div></div>
+<div class="more">${i.photo?`<img loading="lazy" src="${i.photo}" alt="">`:""}${row("製造番号",i.serial)}${row("付属品",i.bundled)}${row("状態",i.cond)}
+${row("日付",[i.buy&&"仕入 "+i.buy,i.listed&&"出品 "+i.listed,i.sold&&"売れた "+i.sold].filter(Boolean).join("・"))}
+${row("発送",[i.country,i.ship,i.track].filter(Boolean).join("・"))}${row("eBay の題名",i.en)}</div></div>`).join("");
+  [...$("list").querySelectorAll(".top")].forEach(t=>t.onclick=()=>t.parentNode.classList.toggle("open"));
+}
+$("q").oninput=draw;
+fetch("items.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{items=d.sort((a,b)=>b.no-a.no);draw()});
+</script>
+</body>
+</html>
