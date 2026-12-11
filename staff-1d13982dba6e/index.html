@@ -55,7 +55,7 @@ function draw(){
   $("count").textContent=`${L.length}点`;
   $("list").innerHTML=L.map(i=>`<div class="card"><div class="top">${i.photo?`<img class="ph" loading="lazy" src="${i.photo}" alt="">`:`<div class="ph">写真なし</div>`}
 <div><div class="meta">No.${i.no}　<b>${esc(i.grade)}</b>　${esc(i.stage)}${i.shelf?"　棚 "+esc(i.shelf):""}</div><div class="name">${esc(i.name)}</div></div></div>
-<div class="more">${i.photo?`<img loading="lazy" src="${i.photo}" alt="">`:""}${row("製造番号",i.serial)}${row("付属品",i.bundled)}${row("状態",i.cond)}
+<div class="more">${i.photo?`<img loading="lazy" src="${i.photo}" alt="">`:""}${row("製造番号",i.serial)}${row("付属品",i.bundled)}${row("状態",i.cond)}${row("仕入れた時の状態（出品者の説明）",i.bought)}
 ${row("日付",[i.buy&&"仕入 "+i.buy,i.listed&&"出品 "+i.listed,i.sold&&"売れた "+i.sold].filter(Boolean).join("・"))}
 ${row("発送",[i.country,i.ship,i.track].filter(Boolean).join("・"))}${row("eBay の題名",i.en)}</div></div>`).join("");
   [...$("list").querySelectorAll(".top")].forEach(t=>t.onclick=()=>t.parentNode.classList.toggle("open"));

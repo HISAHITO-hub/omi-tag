@@ -31,6 +31,8 @@ summary{cursor:pointer;color:var(--ai);font-weight:700}
 h2{font-size:16px;margin:16px 0 4px;color:var(--sub);letter-spacing:.06em}
 .ja{font-size:17px;line-height:1.8}
 .yen{color:var(--sub);font-size:15px}
+.bought{font-size:16px;line-height:1.8;background:var(--bg);border-left:4px solid var(--line);border-radius:6px;padding:8px 12px}
+.note{font-size:13px;color:var(--sub);margin-top:4px}
 form{display:flex;gap:8px;align-items:center}
 input{flex:1;min-width:0;font:600 22px ui-monospace,Menlo,monospace;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}
 button{font:700 17px inherit;padding:11px 20px;border:0;border-radius:8px;background:var(--ai);color:var(--panel)}
@@ -74,7 +76,8 @@ function show(n){
    +'<dl>'+rows.map(r=>'<dt>'+r[0]+'</dt><dd>'+r[1]+'</dd>').join("")+'</dl>'
    +(it.listing?'<a class="btn" href="https://www.ebay.com/itm/'+esc(it.listing)+'" rel="noopener">eBay の出品ページを開く</a>':'')
    +(it.cond_ja?'<h2>状態</h2><div class="ja">'+esc(it.cond_ja).replace(/。(?!$)/g,"。<br>")+'</div>':'')
-   +(it.cond?'<details'+(it.cond_ja?'':' open')+'><summary>'+(it.cond_ja?'英語の原文（eBay に出している文）':'状態の説明（日本語訳はまだありません・英文）')+'</summary><div class="cond">'+esc(it.cond)+'</div></details>':'');
+   +(it.cond?'<details'+(it.cond_ja?'':' open')+'><summary>'+(it.cond_ja?'英語の原文（eBay に出している文）':'状態の説明（日本語訳はまだありません・英文）')+'</summary><div class="cond">'+esc(it.cond)+'</div></details>':'')
+   +(it.bought?'<h2>仕入れた時の状態（出品者の説明）</h2><div class="bought">'+esc(it.bought).replace(/。(?!$)/g,"。<br>")+'</div><div class="note">買った時の出品ページの申告の要点です。着いてからの検品の結果は上の「状態」をご覧ください。</div>':'');
   document.title="No."+it.no+" "+(it.ja||it.en||"");
 }
 $("#f").addEventListener("submit",ev=>{ev.preventDefault();const n=String(Number(($("#n").value.match(/\d+/)||[""])[0]));
